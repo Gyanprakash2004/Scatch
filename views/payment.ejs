@@ -1,0 +1,200 @@
+<%- include('./partials/header') %>
+
+<div class="w-full min-h-screen flex flex-col items-center justify-center bg-gray-100 py-10">
+    <div class="w-full max-w-3xl bg-white p-6 rounded-md shadow-lg">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Secure Payment</h2>
+        
+        <!-- Order Summary -->
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-700">Order Summary</h3>
+            <div class="mt-2 p-4 bg-gray-50 rounded-md">
+                <p class="text-sm text-gray-600">Items Total: <span class="font-semibold">₹ <%= totalAmount %></span></p>
+                <p class="text-sm text-gray-600">Discount: <span class="text-red-600">- ₹ <%= totalDiscount %></span></p>
+                <p class="text-sm text-gray-600">Platform Fee: <span>₹ 20</span></p>
+                <p class="text-sm text-gray-600">Shipping Fee: <span class="text-green-600">FREE</span></p>
+                <hr class="my-2 border-gray-300">
+                <p class="text-lg font-semibold text-gray-800">Total Payable: ₹ <%= finalTotal %></p>
+            </div>
+        </div>
+        
+        <!-- Payment Options -->
+        <h3 class="text-lg font-semibold text-gray-700">Select Payment Method</h3>
+        <div class="mt-2 space-y-3" id="payment-options">
+            <label class="payment-option">
+                <input type="radio" name="paymentMethod" value="credit" class="hidden" onchange="togglePaymentOptions('credit')">
+                <div class="select-circle"></div>
+                <span>Credit / Debit Card</span>
+            </label>
+
+            <div id="credit-details" class="hidden">
+                <input type="text" placeholder="Card Number" id="card-number">
+                <input type="text" placeholder="MM/YY" id="card-expiry">
+                <input type="text" placeholder="CVV" id="card-cvv">
+            </div>
+
+            <label class="payment-option">
+                <input type="radio" name="paymentMethod" value="upi" class="hidden" onchange="togglePaymentOptions('upi')">
+                <div class="select-circle"></div>
+                <span>UPI / Wallet</span>
+            </label>
+
+            <div id="upi-details" class="hidden ">
+                <select id="upi-select" onchange="showUpiInput(this.value)">
+                    <option value="">Select UPI</option>
+                    <option value="gpay">Google Pay</option>
+                    <option value="phonepe">PhonePe</option>
+                    <option value="paytm">Paytm</option>
+                    <option value="bhim">BHIM</option>
+                </select>
+                <input type="text" id="upi-id" class="hidden" placeholder="Enter UPI ID">
+            </div>
+
+            <label class="payment-option">
+                <input type="radio" name="paymentMethod" value="netbanking" class="hidden" onchange="togglePaymentOptions('netbanking')">
+                <div class="select-circle"></div>
+                <span>Net Banking</span>
+            </label>
+
+            <div id="netbanking-details" class="hidden">
+                <select id="bank-select" onchange="showNetbankingInput(this.value)">
+                    <option value="">Select Your Bank</option>
+                    <option value="sbi">State Bank of India</option>
+                    <option value="hdfc">HDFC Bank</option>
+                    <option value="other">Other</option>
+                </select>
+                <input type="text" id="other-bank" class="hidden" placeholder="Enter Bank Name">
+                <input type="text" id="account-number" class="hidden" placeholder="Enter Account Number">
+            </div>
+        </div>
+
+        <!-- Secure Payment Badge -->
+        <div class="secure-payment my-5">
+            <i class="ri-shield-check-line"></i>
+            <p>100% Secure Payment Gateway</p>
+        </div>
+        
+        <!-- Pay Now Button -->
+        <form id="payment-form" action="/pay/process" method="POST">
+            <button type="submit" id="pay-button">Proceed to Pay ₹ <%= finalTotal %></button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .select-circle {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid #ccc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: border 0.2s ease-in-out;
+    }
+
+    .select-circle.selected {
+        border: 6px solid #2563EB;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .payment-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .secure-payment {
+        display: flex;
+        align-items: center;
+        background-color: #e6f7e6;
+        padding: 10px;
+        border-radius: 6px;
+    }
+
+    #pay-button {
+        width: 100%;
+        padding: 12px;
+        background-color: #2563EB;
+        color: white;
+        font-weight: bold;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+</style>
+
+<script>
+    let selectedOption = null;
+
+    function togglePaymentOptions(option) {
+        const sections = {
+            credit: document.getElementById("credit-details"),
+            upi: document.getElementById("upi-details"),
+            netbanking: document.getElementById("netbanking-details"),
+        };
+
+        if (selectedOption === option) {
+            document.querySelector(`input[value="${option}"]`).checked = false;
+            Object.values(sections).forEach(section => section.classList.add("hidden"));
+            selectedOption = null;
+            resetCircles();
+            return;
+        }
+
+        selectedOption = option;
+
+        Object.values(sections).forEach(section => section.classList.add("hidden"));
+        sections[option].classList.remove("hidden");
+
+        resetCircles();
+        document.querySelector(`input[value="${option}"]`).parentElement.querySelector(".select-circle").style.border = "6px solid #2563EB";
+    }
+
+    function showUpiInput(value) {
+        document.getElementById("upi-id").classList.toggle("hidden", !value);
+    }
+
+    function showNetbankingInput(value) {
+        document.getElementById("other-bank").classList.toggle("hidden", value !== "other");
+        document.getElementById("account-number").classList.toggle("hidden", !value);
+    }
+
+    function resetCircles() {
+        document.querySelectorAll(".select-circle").forEach(el => el.style.border = "2px solid #ccc");
+    }
+
+    document.addEventListener("click", function (event) {
+        if (!document.getElementById("payment-options").contains(event.target)) {
+            togglePaymentOptions(selectedOption);
+        }
+    });
+
+    document.getElementById("payment-form").addEventListener("submit", function (event) {
+        let valid = false;
+
+        if (selectedOption === "credit") {
+            valid = document.getElementById("card-number").value.trim() !== "" &&
+                    document.getElementById("card-expiry").value.trim() !== "" &&
+                    document.getElementById("card-cvv").value.trim() !== "";
+        } else if (selectedOption === "upi") {
+            valid = document.getElementById("upi-id").value.trim() !== "";
+        } else if (selectedOption === "netbanking") {
+            let selectedBank = document.getElementById("bank-select").value;
+            let accountNumber = document.getElementById("account-number").value.trim();
+            valid = selectedBank !== "" && accountNumber !== "";
+        }
+
+        if (!valid) {
+            event.preventDefault();
+            alert("Please fill in the required payment details before proceeding.");
+        }
+    });
+</script>
+
+<%- include('./partials/footer') %>

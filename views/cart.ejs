@@ -1,0 +1,122 @@
+<%- include('./partials/header') %>
+
+<div class="w-full h-auto flex flex-col lg:flex-row items-start px-4 lg:px-20 py-6 gap-6">
+    <!-- Cart Items Section -->
+    <div class="w-full lg:w-[70%] space-y-6">
+        <% let totalAmount = 0; let totalDiscount = 0; %>
+        <% user.cart.forEach(function(item){ %>
+            <div class="flex items-center justify-between bg-white p-4 rounded-md shadow-lg">
+                <!-- Product Image and Details -->
+                <div class="flex items-center gap-4">
+                    <div class="w-20 h-20 flex justify-center items-center bg-[<%= item.bgcolor %>]">
+                        <img class="h-[5rem] object-cover" src="data:image/jpeg;base64,<%= item.image.toString('base64') %>">
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold"><%= item.name %></h3>
+                    </div>
+                </div>
+
+                <!-- Product Price -->
+                <div class="flex items-center text-lg font-semibold">
+                    <h4>₹ <%= item.price * 1 %> </h4>
+                </div>
+
+                <!-- Delete Button (Trash Icon) -->
+                <form action="/cart/remove" method="POST">
+                    <input type="hidden" name="productId" value="<%= item._id %>">
+                    <button type="submit" class="text-red-600 hover:text-red-800">
+                        <i class="ri-delete-bin-line text-xl"></i> <!-- Trash Icon -->
+                    </button>
+                </form>
+            </div>
+            <% totalAmount += item.price; %>
+            <% totalDiscount += Number(item.discount); %>
+        <% }) %>
+
+        <!-- Empty Cart Message -->
+        <% if (user.cart.length === 0) { %>
+            <div class="bg-white p-6 rounded-md shadow-lg text-center">
+                <h3 class="text-xl font-semibold text-gray-700">Your cart is empty.</h3>
+            </div>
+        <% } %>
+
+        <!-- Total Amount (Final Total) -->
+        <% let finalTotal = user.cart.length > 0 ? totalAmount - totalDiscount + 20 : 0; %> 
+        <% if (user.cart.length > 0) { %>
+            <div class="flex justify-between bg-white p-4 rounded-md shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800">Total Amount</h3>
+                <h3 class="font-semibold text-xl text-green-600">₹ <%= finalTotal %></h3>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Price Breakdown Section -->
+    <% if (user.cart.length > 0) { %>
+    <div class="w-full lg:w-[30%] bg-white p-6 rounded-md shadow-lg">
+        <!-- Toggle Button for Price Breakdown -->
+        <div class="flex justify-between mb-4 items-center">
+            <h3 class="text-xl font-semibold text-gray-800">Price Breakdown</h3>
+            <button id="toggleBreakdown" class="text-blue-600 font-semibold flex items-center">
+                <svg id="toggleIcon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 transition-transform duration-300" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                </svg>
+            </button>
+        </div>
+
+        <div id="priceBreakdownContent" class="space-y-4 hidden">
+            <div class="flex justify-between text-sm text-gray-600">
+                <h4 class="w-1/3">Total MRP</h4>
+                <h4 class="text-sm text-gray-800">₹ <%= totalAmount %></h4>
+            </div>
+            <div class="flex justify-between text-sm text-gray-600">
+                <h4 class="w-1/3">Discount</h4>
+                <h4 class="text-sm text-red-600">- ₹ <%= totalDiscount %></h4>
+            </div>
+            <% if (user.cart.length > 0) { %>
+            <div class="flex justify-between text-sm text-gray-600">
+                <h4 class="w-1/3">Platform Fee</h4>
+                <h4 class="text-sm text-gray-800">₹ 20</h4>
+            </div>
+            <% } %>
+            <div class="flex justify-between text-sm text-gray-600">
+                <h4 class="w-1/3">Shipping Fee</h4>
+                <h4 class="text-sm text-gray-800">FREE</h4>
+            </div>
+
+            <div class="w-full h-[1px] bg-gray-300 mt-6"></div>
+            
+            <!-- Final Total -->
+            <div class="flex justify-between mt-5">
+                <h3 class="text-xl font-semibold text-gray-800">Total</h3>
+                <h3 class="font-semibold text-xl text-green-600">₹ <%= finalTotal %></h3>
+            </div>
+        </div>
+
+        <!-- Checkout & Pay Now Buttons -->
+        <div class="flex justify-center mt-6 gap-4">
+            
+            <a href="/pay" class="px-8 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition duration-200">
+                Pay Now
+            </a>
+        </div>
+    </div>
+    <% } %>
+</div>
+
+<script>
+    // Toggle Price Breakdown
+    document.getElementById('toggleBreakdown').addEventListener('click', function() {
+        var breakdownContent = document.getElementById('priceBreakdownContent');
+        var toggleIcon = document.getElementById('toggleIcon');
+        
+        breakdownContent.classList.toggle('hidden');
+        
+        if (breakdownContent.classList.contains('hidden')) {
+            toggleIcon.style.transform = 'rotate(0deg)';
+        } else {
+            toggleIcon.style.transform = 'rotate(180deg)';
+        }
+    });
+</script>
+
+<%- include('./partials/footer') %>
